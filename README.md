@@ -33,7 +33,7 @@ Telegram ──webhook──▶ flip-telegram-bot ──service key──▶ fli
 
 1. **@BotFather**: `/newbot` → name and username. Keep the token secret (server `.env` only; never in chat or git).
    Then `/newapp` → pick the bot → short name `app` → Web App URL = your `APP_WEB_URL`.
-2. Copy `.env.example` to `.env` and fill it in. Use the **same** service key in the flip API:
+2. Copy `.env.example` to `.env` (same folder) and fill it in; `pnpm start` and `pnpm setup` read it automatically. Use the **same** service key in the flip API:
    flip API env: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_SERVICE_KEY`, `TELEGRAM_BOT_SERVICE_URL` (this service's URL).
 3. Run: `pnpm install && pnpm build && pnpm start` (or `docker build -t flip-telegram-bot . && docker run --env-file .env -p 8090:8090 flip-telegram-bot`).
 4. Once it is reachable over HTTPS at `PUBLIC_URL`: `pnpm setup`. That registers the webhook (with the secret),
