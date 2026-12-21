@@ -77,6 +77,11 @@ const T = {
   ownNumber: { en: 'Please share your own number with the button in flip.', am: 'እባክዎ የራስዎን ቁጥር በflip ውስጥ ባለው ቁልፍ ያጋሩ።' },
   ethiopianOnly: { en: 'flip works with Ethiopian mobile numbers (+251) only for now.', am: 'flip ለጊዜው በኢትዮጵያ ሞባይል ቁጥሮች (+251) ብቻ ይሰራል።' },
   thanks: { en: '✅ Thanks! Your number is saved. Go back to flip to continue.', am: '✅ እናመሰግናለን! ቁጥርዎ ተቀምጧል። ለመቀጠል ወደ flip ይመለሱ።' },
+  askNumberForCode: {
+    en: 'To get your flip sign-in code, share your phone number with the button below.',
+    am: 'የflip መግቢያ ኮድዎን ለማግኘት ከታች ባለው ቁልፍ ስልክ ቁጥርዎን ያጋሩ።',
+  },
+  shareNumber: { en: '📱 Share my phone number', am: '📱 ስልክ ቁጥሬን አጋራ' },
   fallback: { en: 'Tap <b>Open flip</b> to see the rounds and bid. Commands: /rounds, /alerts, /help', am: 'ዙሮችን ለማየት እና ለመጫረት <b>flip ክፈት</b> ይንኩ። /rounds, /alerts, /help' },
   oops: { en: 'Something went wrong on our side. Please try again in a minute.', am: 'ችግር ተፈጥሯል። እባክዎ ከአንድ ደቂቃ በኋላ ይሞክሩ።' },
 };
@@ -139,6 +144,7 @@ export class Bot {
   }
 
   async start(chatId: number, from: From, arg: string | undefined, lang: Lang) {
+    if (arg === 'code') return this.askNumberForCode(chatId, lang);
     const live = await this.flip.liveRounds().catch(() => [] as LiveRound[]);
     const buttons: Button[][] = [];
     const roundId = arg?.startsWith('r_') ? arg.slice(2) : null;
@@ -177,7 +183,19 @@ export class Bot {
     else await this.tg.send(chatId, r.notify ? T.alertsOn[lang] : T.alertsOff[lang]);
   }
 
-  /** The Mini App's "Share my phone number" sends the person's contact card here. */
+  /**
+   * /start code: the website could not send this person their sign-in code. The share button sends their
+   * contact card to contact() below, which delivers the code.
+   */
+  async askNumberForCode(chatId: number, lang: Lang) {
+    await this.tg.call('sendMessage', {
+      chat_id: chatId,
+      text: T.askNumberForCode[lang],
+      reply_markup: { keyboard: [[{ text: T.shareNumber[lang], request_contact: true }]], resize_keyboard: true, one_time_keyboard: true },
+    });
+  }
+
+  /** The Mini App's "Share my phone number", and the share button of /start code, send the person's contact card here. */
   async contact(chatId: number, from: From, contact: { user_id?: number; phone_number?: string }, lang: Lang) {
     // Only the sender's own card: Telegram sets user_id when you share your own contact.
     if (contact.user_id !== from.id || !contact.phone_number) {
@@ -190,6 +208,9 @@ export class Bot {
       return;
     }
     await this.tg.call('sendMessage', { chat_id: chatId, text: T.thanks[lang], reply_markup: { remove_keyboard: true } });
+    // A sign-in for this number is waiting (asked for on the website): the API's ready-made code message
+    // goes last, so it is the message the chat and its notification show.
+    if (typeof r.code === 'string' && r.code.trim()) await this.tg.send(chatId, esc(r.code));
   }
 
   /** An alert from the flip API, with an optional button into the Mini App. */

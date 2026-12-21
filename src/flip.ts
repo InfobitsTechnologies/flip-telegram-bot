@@ -34,8 +34,12 @@ export class Flip {
     return this.req<LiveRound[]>('GET', '/v1/rounds?state=upcoming');
   }
 
+  /**
+   * The person shared their own number. `code` is set when a sign-in for that number is waiting (asked for on
+   * the website): the complete message with a fresh code, in the person's language, to send as-is in this chat.
+   */
   saveContact(telegramUserId: number, chatId: number, phone: string) {
-    return this.req<{ ok: boolean; reason?: string }>('POST', '/v1/internal/telegram/contact', { telegramUserId, chatId, phone });
+    return this.req<{ ok: boolean; reason?: string; code?: string }>('POST', '/v1/internal/telegram/contact', { telegramUserId, chatId, phone });
   }
 
   seen(telegramUserId: number, chatId: number) {

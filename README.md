@@ -9,10 +9,11 @@ same flip app inside Telegram as a **Mini App**; this small service is the bot a
 |---|---|
 | `/start` | Welcome message (English or Amharic), with **Open flip**, **Live rounds** and **How it works** buttons |
 | `/start r_<roundId>` | Same, plus **Open this round** (used by shared round links) |
+| `/start code` | Asks the person to share their phone number (**Share my phone number** button), used by the website's sign-in link when the code could not be sent |
 | `/rounds` | Up to 5 live rounds, each with a **Bid on …** button |
 | `/alerts` | Turns flip alerts in Telegram on or off |
 | `/help` | How flip works, and a button to Help |
-| Share phone (from the Mini App) | Saves the person's **own** Ethiopian number so the Mini App can sign them in without an SMS code |
+| Share phone (from the Mini App or `/start code`) | Saves the person's **own** Ethiopian number so the Mini App can sign them in without an SMS code. If a website sign-in for that number is waiting, the flip API returns the code message and the bot sends it in the chat |
 | Alerts from the flip API | "You won", "#2 in line", "1 hour left", refunds… each with a button into the right screen |
 
 Buttons open the flip web app at `APP_WEB_URL/?path=/round/<id>`; the app moves `path` into its own route.
