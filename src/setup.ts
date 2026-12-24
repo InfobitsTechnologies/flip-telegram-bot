@@ -25,7 +25,7 @@ async function main() {
     ] }],
     ['setChatMenuButton', { menu_button: { type: 'web_app', text: 'Open flip', web_app: { url: `${cfg.appWebUrl}/` } } }],
     ['setMyShortDescription', { short_description: 'Lowest unique bid wins. Win phones and more from shops in Addis.' }],
-    ['setMyDescription', { description: 'flip. is a lowest-unique-bid marketplace. Pick a prize, bid any whole-birr amount, and the lowest amount nobody else picked wins.' }],
+    ['setMyDescription', { description: 'flip. is a lowest-unique-bid marketplace. Pick a prize, bid any amount from ETB 1, and the lowest amount nobody else picked wins.' }],
   ];
   for (const [method, body] of steps) {
     const r = await tg.call(method, body);
